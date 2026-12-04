@@ -51,6 +51,21 @@ test('the Downloads screen shows progress, speed and time left, and follows it l
 	await expect(pane()).toBeHidden();
 });
 
+// Held and Turned down open from next to the speeds on a wide screen; a phone has them in the All downloads menu.
+test('Held files opens from next to the speeds, with Turned down one tab over', async () => {
+	await page.goto('/downloads');
+	const held = page.getByTestId('dl-held-link');
+	await expect(held).toBeVisible();
+	await expect(held).toHaveText('Held files');
+	await held.click();
+	await expect(page).toHaveURL(/\/library\/held$/);
+	await page.getByRole('link', { name: 'Turned down' }).click();
+	await expect(page).toHaveURL(/\/library\/turned-down$/);
+	// Iron Lullaby's 1080p copy was turned down before this file runs.
+	await expect(page.getByTestId('listed-undo').filter({ hasText: 'Take off' }).first()).toBeVisible();
+	await expect(page.getByText(/Iron Lullaby/).first()).toBeVisible();
+});
+
 test('Seeding rules: the sheet opens from the details, sets a ratio and saves it to qBittorrent', async () => {
 	const r = iron();
 	await openRow(r);
